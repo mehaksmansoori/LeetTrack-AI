@@ -70,6 +70,35 @@ const RECENT_SUBMISSION_QUERY = `
   }
 `;
 
+const PUBLIC_CALENDAR_QUERY = `
+  query publicSubmissionCalendar($username: String!) {
+    matchedUser(username: $username) {
+      submissionCalendar
+    }
+  }
+`;
+
+const fetchCalendar = async (username) => {
+  try {
+    const data = await requestGraphQl(CALENDAR_QUERY, { username });
+    const calendar = data?.matchedUser?.userCalendar;
+    if (calendar?.submissionCalendar != null) return calendar;
+  } catch (error) {
+    // Only calendar permission failures can use the public fallback.
+    if (!/no permission to check the calendar/i.test(error.message)) throw error;
+  }
+
+  try {
+    const data = await requestGraphQl(PUBLIC_CALENDAR_QUERY, { username });
+    const submissionCalendar = data?.matchedUser?.submissionCalendar;
+    if (submissionCalendar != null) return { submissionCalendar };
+  } catch (error) {
+    if (!/no permission to check the calendar/i.test(error.message)) throw error;
+  }
+
+  return null;
+};
+
 const requestGraphQl = async (query, variables) => {
   const response = await fetch(env.leetCodeGraphqlUrl, {
     method: "POST",
@@ -98,7 +127,7 @@ export const fetchLeetCodeProfile = async (profileInput) => {
 
   const [profileData, calendarData, recentSubmissionData] = await Promise.all([
     requestGraphQl(PROFILE_QUERY, { username }),
-    requestGraphQl(CALENDAR_QUERY, { username }),
+    fetchCalendar(username),
     requestGraphQl(RECENT_SUBMISSION_QUERY, { username })
   ]);
 
@@ -108,7 +137,7 @@ export const fetchLeetCodeProfile = async (profileInput) => {
     throw new Error("LeetCode profile not found. Check that the username is public and valid.");
   }
 
-  const calendar = calendarData.matchedUser?.userCalendar;
+  const calendar = calendarData;
 
   return {
     username,
@@ -117,8 +146,9 @@ export const fetchLeetCodeProfile = async (profileInput) => {
     tagProblemCounts: matchedUser.tagProblemCounts || {},
     languageProblemCount: matchedUser.languageProblemCount || [],
     submissionCalendar: parseSubmissionCalendar(calendar?.submissionCalendar),
-    streak: Number(calendar?.streak || 0),
-    totalActiveDays: Number(calendar?.totalActiveDays || 0),
+    calendarAvailable: calendar !== null,
+    streak: calendar?.streak == null ? null : Number(calendar.streak),
+    totalActiveDays: calendar?.totalActiveDays == null ? null : Number(calendar.totalActiveDays),
     contest: {
       rating: Number(profileData.userContestRanking?.rating || 0),
       attended: Number(profileData.userContestRanking?.attendedContestsCount || 0),

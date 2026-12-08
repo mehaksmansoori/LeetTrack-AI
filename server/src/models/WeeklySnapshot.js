@@ -21,6 +21,7 @@ const weeklySnapshotSchema = new mongoose.Schema(
       type: Date,
       default: Date.now
     },
+    calendarAvailable: Boolean,
     profile: {
       realName: String,
       avatar: String,

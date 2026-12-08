@@ -167,6 +167,11 @@ const DashboardPage = () => {
         </header>
 
         {error ? <div className="rounded-[24px] border border-rose-400/20 bg-rose-400/10 px-4 py-3 text-sm text-rose-200">{error}</div> : null}
+        {snapshot?.calendarAvailable === false ? (
+          <div role="status" className="rounded-[24px] border border-amber-400/20 bg-amber-400/10 px-4 py-3 text-sm text-[var(--text-secondary)]">
+            Profile synced. LeetCode has restricted access to this profile's calendar. Activity, streak, and weekly comparisons are unavailable. Check your LeetCode profile privacy settings and sync again.
+          </div>
+        ) : null}
 
         {loading ? (
           <div className="rounded-[28px] border border-white/10 bg-white/6 p-8 text-sm text-[var(--text-secondary)]">
@@ -177,8 +182,8 @@ const DashboardPage = () => {
             <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
               <StatCard
                 label="Solved this week"
-                value={snapshot.metrics.solvedThisWeek}
-                description={`${formatDelta(snapshot.comparison.delta)} vs previous week`}
+                value={snapshot.metrics.solvedThisWeek ?? "Unavailable"}
+                description={snapshot.calendarAvailable === false ? "Calendar access restricted" : `${formatDelta(snapshot.comparison.delta)} vs previous week`}
                 accent={statAccents[0]}
               />
               <StatCard
@@ -189,8 +194,8 @@ const DashboardPage = () => {
               />
               <StatCard
                 label="Consistency score"
-                value={snapshot.metrics.consistencyScore}
-                description={`${snapshot.metrics.streak}-day active streak`}
+                value={snapshot.metrics.consistencyScore ?? "Unavailable"}
+                description={snapshot.metrics.streak == null ? "Streak data unavailable" : `${snapshot.metrics.streak}-day active streak`}
                 accent={statAccents[2]}
               />
               <StatCard
@@ -209,11 +214,11 @@ const DashboardPage = () => {
                     <div className="mt-6 grid gap-3 sm:grid-cols-2">
                       <div className="rounded-[20px] border border-white/10 bg-black/10 p-4">
                         <p className="text-xs uppercase tracking-[0.16em] text-[var(--text-muted)]">30-day volume</p>
-                        <p className="mt-2 text-2xl font-semibold text-[var(--text-primary)]">{formatNumber(snapshot.metrics.solvedLast30Days)}</p>
+                        <p className="mt-2 text-2xl font-semibold text-[var(--text-primary)]">{snapshot.metrics.solvedLast30Days == null ? "Unavailable" : formatNumber(snapshot.metrics.solvedLast30Days)}</p>
                       </div>
                       <div className="rounded-[20px] border border-white/10 bg-black/10 p-4">
                         <p className="text-xs uppercase tracking-[0.16em] text-[var(--text-muted)]">Active days</p>
-                        <p className="mt-2 text-2xl font-semibold text-[var(--text-primary)]">{formatNumber(snapshot.metrics.totalActiveDays)}</p>
+                        <p className="mt-2 text-2xl font-semibold text-[var(--text-primary)]">{snapshot.metrics.totalActiveDays == null ? "Unavailable" : formatNumber(snapshot.metrics.totalActiveDays)}</p>
                       </div>
                     </div>
                   </div>
@@ -239,11 +244,11 @@ const DashboardPage = () => {
 
             <div className="grid gap-6 xl:grid-cols-[0.95fr_1.05fr]">
               <SectionCard title="Daily Activity" eyebrow="Consistency Graph">
-                <ActivityChart data={snapshot.activity.last30Days} />
+                {snapshot.calendarAvailable === false ? <p>Calendar access is unavailable.</p> : <ActivityChart data={snapshot.activity.last30Days} />}
               </SectionCard>
 
               <SectionCard title="Progress Tracker" eyebrow="Weekly Momentum">
-                <TrendChart data={dashboard.trend} />
+                {snapshot.calendarAvailable === false ? <p>Weekly momentum requires calendar access.</p> : <TrendChart data={dashboard.trend} />}
               </SectionCard>
             </div>
 

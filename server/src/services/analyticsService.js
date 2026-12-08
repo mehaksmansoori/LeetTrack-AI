@@ -2,15 +2,15 @@ const DAY_IN_MS = 24 * 60 * 60 * 1000;
 
 const startOfDay = (date) => {
   const value = new Date(date);
-  value.setHours(0, 0, 0, 0);
+  value.setUTCHours(0, 0, 0, 0);
   return value;
 };
 
 export const getWeekStart = (date = new Date()) => {
   const value = startOfDay(date);
-  const day = value.getDay();
+  const day = value.getUTCDay();
   const diff = day === 0 ? -6 : 1 - day;
-  value.setDate(value.getDate() + diff);
+  value.setUTCDate(value.getUTCDate() + diff);
   return value;
 };
 
@@ -38,7 +38,11 @@ export const parseSubmissionCalendar = (calendarString = "{}") => {
 };
 
 export const buildActivitySeries = (calendarEntries, days) => {
-  const byDate = new Map(calendarEntries.map((entry) => [entry.timestamp, entry.count]));
+  const byDate = new Map();
+  for (const entry of calendarEntries) {
+    const timestamp = Math.floor(startOfDay(entry.timestamp * 1000).getTime() / 1000);
+    byDate.set(timestamp, (byDate.get(timestamp) || 0) + entry.count);
+  }
 
   return buildDateRange(days).map(({ label, timestamp }) => ({
     date: label,
@@ -126,6 +130,9 @@ export const compareWeeks = (last30Days) => {
 
 export const buildResumeSummary = ({ profile, comparison, metrics, strongTopics, mode }) => {
   const topics = strongTopics.slice(0, 3).map((topic) => topic.topic).join(", ");
+  if (metrics.solvedThisWeek == null) {
+    return `${profile.realName || "This candidate"} has solved ${metrics.totalSolved} LeetCode problems with ${metrics.totalMedium} medium and ${metrics.totalHard} hard problems. Calendar access is unavailable, so activity and consistency cannot be assessed. Strongest topics: ${topics || "core DSA topics"}.`;
+  }
   const improvement =
     comparison.delta > 0
       ? `improved weekly output by ${comparison.delta} problems`
@@ -133,7 +140,7 @@ export const buildResumeSummary = ({ profile, comparison, metrics, strongTopics,
         ? `is rebuilding momentum after a ${Math.abs(comparison.delta)} problem dip`
         : "maintained a steady week-over-week pace";
 
-  return `${profile.realName || "This candidate"} has solved ${metrics.totalSolved} LeetCode problems with ${metrics.totalMedium} medium and ${metrics.totalHard} hard problems, maintains a ${metrics.streak}-day streak, ${improvement}, and shows strongest depth in ${topics || "core DSA topics"} for ${mode} preparation.`;
+  return `${profile.realName || "This candidate"} has solved ${metrics.totalSolved} LeetCode problems with ${metrics.totalMedium} medium and ${metrics.totalHard} hard problems, ${metrics.streak == null ? "has no available streak data" : `maintains a ${metrics.streak}-day streak`}, ${improvement}, and shows strongest depth in ${topics || "core DSA topics"} for ${mode} preparation.`;
 };
 
 export const buildSnapshotPayload = ({ rawProfile, mode }) => {
@@ -160,7 +167,18 @@ export const buildSnapshotPayload = ({ rawProfile, mode }) => {
     consistencyScore
   };
 
+  const calendarAvailable = rawProfile.calendarAvailable !== false;
+  if (!calendarAvailable) {
+    for (const key of ["solvedThisWeek", "solvedLast30Days", "streak", "totalActiveDays", "consistencyScore"]) {
+      metrics[key] = null;
+    }
+    for (const key of Object.keys(comparison)) comparison[key] = null;
+  } else if (rawProfile.streak == null) {
+    metrics.consistencyScore = null;
+  }
+
   return {
+    calendarAvailable,
     profile: {
       realName: rawProfile.profile.realName || rawProfile.username,
       avatar: rawProfile.profile.userAvatar || "",
@@ -171,8 +189,8 @@ export const buildSnapshotPayload = ({ rawProfile, mode }) => {
     metrics,
     comparison,
     activity: {
-      last7Days,
-      last30Days
+      last7Days: calendarAvailable ? last7Days : [],
+      last30Days: calendarAvailable ? last30Days : []
     },
     difficultyBreakdown,
     contest: rawProfile.contest,
