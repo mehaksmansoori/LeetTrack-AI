@@ -17,7 +17,7 @@ export const readChatStream = async (body, onEvent) => {
         buffer = buffer.slice(boundary + 2);
         if (!frame.startsWith("data: ")) continue;
         const event = JSON.parse(frame.slice(6));
-        if (event.type === "error") throw new Error(event.message);
+        if (event.type === "error") throw new Error(`${event.message}${event.code ? ` (${event.code})` : ""}`);
         onEvent(event);
         if (event.type === "done") completed = true;
       }
@@ -39,7 +39,7 @@ export const sendChat = async ({ token, message, mode, signal, onEvent }) => {
   });
   if (!response.ok) {
     const payload = await response.json().catch(() => ({}));
-    throw new Error(payload.message || "Couldn't reach the AI coach. Please try again.");
+    throw new Error(`${payload.message || "Couldn't reach the AI coach. Please try again."}${payload.code ? ` (${payload.code})` : ""}`);
   }
   await readChatStream(response.body, onEvent);
 };

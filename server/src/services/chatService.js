@@ -1,5 +1,6 @@
 import OpenAI from "openai";
 import { env } from "../config/env.js";
+import { streamFailure } from "./chatErrors.js";
 
 export const CHAT_INSTRUCTIONS = `You are LeetTrack's friendly DSA interview coach.
 Help with data structures, algorithms, debugging, complexity, interview practice and study planning.
@@ -64,7 +65,7 @@ export const streamChatReply = async function* ({ messages, context, signal, cli
     if (event.type === "response.refusal.delta") yield event.delta;
     if (event.type === "response.completed") completed = true;
     if (["response.failed", "response.incomplete", "error"].includes(event.type)) {
-      throw new Error("The coach could not finish this response. Please try again.");
+      throw streamFailure(event);
     }
   }
   if (!completed) throw new Error("The response was interrupted. Please try again.");

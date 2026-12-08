@@ -21,3 +21,9 @@ test("chat stream reports provider errors and interrupted connections", async ()
   await assert.rejects(readChatStream(bodyFrom([{ type: "error", message: "Try again" }]), () => {}), /Try again/);
   await assert.rejects(readChatStream(bodyFrom([{ type: "delta", text: "Partial" }]), () => {}), /interrupted/);
 });
+
+test("chat displays the safe diagnostic code returned by the server", async () => {
+  await assert.rejects(readChatStream(bodyFrom([
+    { type: "error", code: "AI_QUOTA_EXHAUSTED", message: "Check the project's API quota." }
+  ]), () => {}), /API quota.*AI_QUOTA_EXHAUSTED/);
+});

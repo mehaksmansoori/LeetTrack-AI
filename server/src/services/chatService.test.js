@@ -44,7 +44,7 @@ test("incomplete model responses are not accepted as finished", async () => {
   })() } };
   await assert.rejects(async () => {
     for await (const delta of streamChatReply({ messages: [], context: {}, client })) assert.equal(delta, "Partial");
-  }, /could not finish/);
+  }, /did not complete/);
 });
 
 test("history budgeting keeps recent complete turns", () => {

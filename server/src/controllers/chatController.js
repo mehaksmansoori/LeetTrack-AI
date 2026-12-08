@@ -3,6 +3,7 @@ import { WeeklySnapshot } from "../models/WeeklySnapshot.js";
 import { env } from "../config/env.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { buildChatContext, limitChatHistory, streamChatReply } from "../services/chatService.js";
+import { describeChatFailure } from "../services/chatErrors.js";
 
 export const validateChatInput = (body) => {
   if (typeof body?.message !== "string" || !body.message.trim() || body.message.length > 4000) {
@@ -41,6 +42,7 @@ export const sendChatMessage = asyncHandler(async (req, res) => {
   const abort = () => { if (!res.writableEnded) controller.abort(); };
   res.on("close", abort);
   const send = (event) => { if (!res.destroyed) res.write(`data: ${JSON.stringify(event)}\n\n`); };
+  let stage = "context";
   try {
     const snapshot = await WeeklySnapshot.findOne({ user: req.user._id }).sort({ capturedAt: -1 }).lean();
     const context = buildChatContext(snapshot, req.body.mode || req.user.preferredMode || "internship");
@@ -52,6 +54,7 @@ export const sendChatMessage = asyncHandler(async (req, res) => {
     });
     res.flushHeaders();
     send({ type: "context", profileSynced: Boolean(snapshot), capturedAt: snapshot?.capturedAt });
+    stage = "provider";
     let content = "";
     for await (const delta of streamChatReply({ messages: [...limitChatHistory(chat.messages), userMessage], context, signal: controller.signal })) {
       content += delta;
@@ -60,6 +63,7 @@ export const sendChatMessage = asyncHandler(async (req, res) => {
     }
     if (!content.trim() || controller.signal.aborted) throw new Error("No completed response.");
     const assistantMessage = { role: "assistant", content, createdAt: new Date() };
+    stage = "save";
     const saved = await Chat.findOneAndUpdate({ _id: chat._id, busyUntil: lease }, {
       $push: { messages: { $each: [userMessage, assistantMessage], $slice: -40 } },
       $set: { busyUntil: new Date(0) }
@@ -67,12 +71,18 @@ export const sendChatMessage = asyncHandler(async (req, res) => {
     if (!saved) throw new Error("Chat changed during reply.");
     send({ type: "done", messages: saved.messages });
     res.end();
-  } catch {
-    const message = "The AI coach couldn't finish this reply. Check the AI configuration or try again shortly. Your message has not been saved.";
+  } catch (error) {
+    const failure = describeChatFailure(error, { stage, timedOut: controller.signal.aborted });
+    console.error("[chat] request failed", { code: failure.code, stage, status: failure.status });
+    const message = `${failure.message} Your question is kept in the input so you can retry.`;
     // Release before ending the response: serverless hosts can freeze after res.end().
-    await Chat.updateOne({ _id: chat._id, busyUntil: lease }, { $set: { busyUntil: new Date(0) } });
-    if (res.headersSent) { send({ type: "error", message }); res.end(); }
-    else res.status(503).json({ message });
+    try {
+      await Chat.updateOne({ _id: chat._id, busyUntil: lease }, { $set: { busyUntil: new Date(0) } });
+    } catch {
+      console.error("[chat] lock release failed", { code: "CHAT_STORAGE_ERROR" });
+    }
+    if (res.headersSent) { send({ type: "error", code: failure.code, message }); res.end(); }
+    else res.status(failure.status).json({ code: failure.code, message });
   } finally {
     clearTimeout(timer);
     res.off("close", abort);

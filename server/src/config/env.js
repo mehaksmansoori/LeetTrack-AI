@@ -11,8 +11,8 @@ export const env = {
   clientUrl: process.env.CLIENT_URL || "http://localhost:5173",
   mongoUri: process.env.MONGO_URI,
   jwtSecret: process.env.JWT_SECRET,
-  openAiApiKey: process.env.OPENAI_API_KEY || "",
-  openAiModel: process.env.OPENAI_MODEL || "gpt-5-mini",
+  openAiApiKey: (process.env.OPENAI_API_KEY || "").trim(),
+  openAiModel: process.env.OPENAI_MODEL?.trim() || "gpt-5-mini",
   leetCodeGraphqlUrl: process.env.LEETCODE_GRAPHQL_URL || "https://leetcode.com/graphql/"
 };
 
