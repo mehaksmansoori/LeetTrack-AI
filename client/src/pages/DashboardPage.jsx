@@ -8,6 +8,7 @@ import DifficultyChart from "../components/DifficultyChart";
 import TopicListCard from "../components/TopicListCard";
 import StudyPlanCard from "../components/StudyPlanCard";
 import TrendChart from "../components/TrendChart";
+import ChatCoach from "../components/ChatCoach";
 import { useAuth } from "../context/AuthContext";
 import { apiRequest } from "../lib/api";
 import { formatDelta, formatNumber } from "../lib/utils";
@@ -277,6 +278,7 @@ const DashboardPage = () => {
           </div>
         )}
       </div>
+      <ChatCoach token={token} mode={mode} snapshot={snapshot} />
     </div>
   );
 };

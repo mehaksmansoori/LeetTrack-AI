@@ -15,6 +15,7 @@ Webpage Link : https://leettrack-ai.vercel.app/auth
 ## Features
 
 - JWT signup and login flow
+- DSA Coach chat with streamed answers, follow-up history, code examples, and recommendations based on the latest synced LeetCode progress
 - Public LeetCode profile sync by URL or username
 - Weekly dashboard with solved counts, streaks, contest rating, and activity charts
 - Strong vs weak topic insights
