@@ -13,10 +13,10 @@ import { apiRequest } from "../lib/api";
 import { formatDelta, formatNumber } from "../lib/utils";
 
 const statAccents = [
-  { background: "rgba(95,174,255,0.14)", text: "#cde7ff" },
-  { background: "rgba(74,222,128,0.14)", text: "#d9fbe2" },
-  { background: "rgba(245,158,11,0.14)", text: "#fde6b2" },
-  { background: "rgba(248,113,113,0.14)", text: "#ffd2d2" }
+  { background: "rgba(95,174,255,0.14)", text: "var(--badge-blue)" },
+  { background: "rgba(74,222,128,0.14)", text: "var(--badge-green)" },
+  { background: "rgba(245,158,11,0.14)", text: "var(--badge-amber)" },
+  { background: "rgba(248,113,113,0.14)", text: "var(--badge-red)" }
 ];
 
 const DashboardPage = () => {
@@ -112,7 +112,7 @@ const DashboardPage = () => {
   return (
     <div className="min-h-screen bg-[var(--bg)] px-4 py-6 text-[var(--text-primary)]">
       <div className="mx-auto max-w-7xl space-y-6">
-        <header className="overflow-hidden rounded-[36px] border border-white/10 bg-[radial-gradient(circle_at_top_left,_rgba(95,174,255,0.24),_transparent_30%),linear-gradient(135deg,rgba(7,11,25,0.95),rgba(15,23,42,0.92))] p-6 shadow-[0_24px_80px_rgba(15,23,42,0.18)]">
+        <header className="overflow-hidden rounded-[36px] border border-[var(--border)] dashboard-hero p-6 shadow-[0_24px_80px_rgba(15,23,42,0.18)]">
           <div className="flex flex-col gap-6 xl:flex-row xl:items-start xl:justify-between">
             <div className="max-w-3xl">
               <p className="text-xs uppercase tracking-[0.24em] text-[var(--text-muted)]">LeetTrack AI Dashboard</p>
@@ -137,7 +137,7 @@ const DashboardPage = () => {
           </div>
 
           <div className="mt-8 grid gap-4 xl:grid-cols-[1.2fr_0.8fr]">
-            <div className="rounded-[28px] border border-white/10 bg-white/6 p-5 backdrop-blur">
+            <div className="rounded-[28px] border border-[var(--border)] bg-[var(--bg-card)] p-5 backdrop-blur">
               <label className="block">
                 <span className="mb-2 block text-sm text-[var(--text-secondary)]">LeetCode profile URL or username</span>
                 <input
@@ -159,14 +159,14 @@ const DashboardPage = () => {
               </div>
             </div>
 
-            <div className="rounded-[28px] border border-white/10 bg-white/6 p-5 backdrop-blur">
+            <div className="rounded-[28px] border border-[var(--border)] bg-[var(--bg-card)] p-5 backdrop-blur">
               <p className="mb-4 text-sm font-medium text-[var(--text-secondary)]">Preparation mode</p>
               <ModeToggle value={mode} onChange={setMode} />
             </div>
           </div>
         </header>
 
-        {error ? <div className="rounded-[24px] border border-rose-400/20 bg-rose-400/10 px-4 py-3 text-sm text-rose-200">{error}</div> : null}
+        {error ? <div className="rounded-[24px] border border-rose-400/20 bg-rose-400/10 px-4 py-3 text-sm text-[var(--error-text)]">{error}</div> : null}
         {snapshot?.calendarAvailable === false ? (
           <div role="status" className="rounded-[24px] border border-amber-400/20 bg-amber-400/10 px-4 py-3 text-sm text-[var(--text-secondary)]">
             Profile synced. LeetCode has restricted access to this profile's calendar. Activity, streak, and weekly comparisons are unavailable. Check your LeetCode profile privacy settings and sync again.
@@ -174,7 +174,7 @@ const DashboardPage = () => {
         ) : null}
 
         {loading ? (
-          <div className="rounded-[28px] border border-white/10 bg-white/6 p-8 text-sm text-[var(--text-secondary)]">
+          <div className="rounded-[28px] border border-[var(--border)] bg-[var(--bg-card)] p-8 text-sm text-[var(--text-secondary)]">
             Loading your dashboard...
           </div>
         ) : snapshot ? (
@@ -212,11 +212,11 @@ const DashboardPage = () => {
                   <div>
                     <p className="text-sm leading-7 text-[var(--text-secondary)]">{snapshot.resumeSummary}</p>
                     <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                      <div className="rounded-[20px] border border-white/10 bg-black/10 p-4">
+                      <div className="rounded-[20px] border border-[var(--border)] bg-[var(--bg-inset)] p-4">
                         <p className="text-xs uppercase tracking-[0.16em] text-[var(--text-muted)]">30-day volume</p>
                         <p className="mt-2 text-2xl font-semibold text-[var(--text-primary)]">{snapshot.metrics.solvedLast30Days == null ? "Unavailable" : formatNumber(snapshot.metrics.solvedLast30Days)}</p>
                       </div>
-                      <div className="rounded-[20px] border border-white/10 bg-black/10 p-4">
+                      <div className="rounded-[20px] border border-[var(--border)] bg-[var(--bg-inset)] p-4">
                         <p className="text-xs uppercase tracking-[0.16em] text-[var(--text-muted)]">Active days</p>
                         <p className="mt-2 text-2xl font-semibold text-[var(--text-primary)]">{snapshot.metrics.totalActiveDays == null ? "Unavailable" : formatNumber(snapshot.metrics.totalActiveDays)}</p>
                       </div>
@@ -260,7 +260,7 @@ const DashboardPage = () => {
               <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
                 {snapshot.recentSubmissions?.length ? (
                   snapshot.recentSubmissions.map((submission) => (
-                    <div key={`${submission.title}-${submission.timestamp}`} className="rounded-[22px] border border-white/10 bg-black/10 p-4">
+                    <div key={`${submission.title}-${submission.timestamp}`} className="rounded-[22px] border border-[var(--border)] bg-[var(--bg-inset)] p-4">
                       <p className="text-sm font-semibold text-[var(--text-primary)]">{submission.title}</p>
                       <p className="mt-2 text-xs uppercase tracking-[0.16em] text-[var(--text-muted)]">{submission.titleSlug}</p>
                     </div>
@@ -272,7 +272,7 @@ const DashboardPage = () => {
             </SectionCard>
           </>
         ) : (
-          <div className="rounded-[28px] border border-dashed border-white/15 bg-white/6 p-8 text-sm leading-7 text-[var(--text-secondary)]">
+          <div className="rounded-[28px] border border-dashed border-[var(--border)] bg-[var(--bg-card)] p-8 text-sm leading-7 text-[var(--text-secondary)]">
             Add a LeetCode profile URL above and sync it to populate the dashboard, weekly analytics, and recommendation engine.
           </div>
         )}

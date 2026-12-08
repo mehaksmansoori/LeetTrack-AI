@@ -24,7 +24,7 @@ const ModeToggle = ({ value, onChange }) => (
           className={`rounded-[22px] border p-4 text-left transition ${
             active
               ? "border-[var(--accent)] bg-[var(--accent-soft)]"
-              : "border-white/10 bg-black/10 hover:border-white/20"
+              : "border-[var(--border)] bg-[var(--bg-inset)] hover:border-[var(--accent)]"
           }`}
         >
           <p className="text-sm font-semibold text-[var(--text-primary)]">{mode.label}</p>

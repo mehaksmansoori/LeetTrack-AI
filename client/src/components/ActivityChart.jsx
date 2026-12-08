@@ -10,10 +10,10 @@ const ActivityChart = ({ data }) => (
         <Tooltip
           cursor={{ fill: "rgba(95, 174, 255, 0.08)" }}
           contentStyle={{
-            backgroundColor: "rgba(15, 23, 42, 0.95)",
-            border: "1px solid rgba(148, 163, 184, 0.18)",
+            backgroundColor: "var(--bg-tooltip)",
+            border: "1px solid var(--border)",
             borderRadius: "16px",
-            color: "#e2e8f0"
+            color: "var(--text-primary)"
           }}
         />
         <Bar dataKey="count" radius={[10, 10, 0, 0]} fill="var(--accent)" />

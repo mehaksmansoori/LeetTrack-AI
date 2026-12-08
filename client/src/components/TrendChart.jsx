@@ -10,10 +10,10 @@ const TrendChart = ({ data }) => (
         <YAxis yAxisId="right" orientation="right" tick={{ fill: "var(--text-muted)", fontSize: 11 }} allowDecimals={false} />
         <Tooltip
           contentStyle={{
-            backgroundColor: "rgba(15, 23, 42, 0.95)",
-            border: "1px solid rgba(148, 163, 184, 0.18)",
+            backgroundColor: "var(--bg-tooltip)",
+            border: "1px solid var(--border)",
             borderRadius: "16px",
-            color: "#e2e8f0"
+            color: "var(--text-primary)"
           }}
         />
         <Line yAxisId="left" type="monotone" dataKey="solvedThisWeek" stroke="#5faeff" strokeWidth={3} dot={{ r: 4 }} />
